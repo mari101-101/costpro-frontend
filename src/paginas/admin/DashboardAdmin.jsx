@@ -1,5 +1,11 @@
 
+import { useState, useEffect } from "react";
 import { useAuth } from "../../hooks/useAuth";
+import { contarProductosActivos } from "../../services/productoService";
+import {
+  contarInsumosActivos,
+  obtenerInsumosStockBajo
+} from "../../services/insumoService";
 import "../../styles/dashboardAdmin.css";
 
 const indicadores = [
@@ -56,6 +62,83 @@ export default function DashboardAdmin() {
 
   const { user } = useAuth();
 
+  // Estados de productos
+  const [productosActivos, setProductosActivos] = useState(null);
+  const [errorProductos, setErrorProductos] = useState(false);
+
+  // Estados de insumos
+  const [insumosActivos, setInsumosActivos] = useState(null);
+  const [errorInsumos, setErrorInsumos] = useState(false);
+
+  // Estados de alertas
+  const [alertas, setAlertas] = useState([]);
+  const [cargandoAlertas, setCargandoAlertas] = useState(true);
+  const [errorAlertas, setErrorAlertas] = useState(false);
+
+  // Consultar productos activos
+  useEffect(() => {
+
+    const cargarProductos = async () => {
+      try {
+        const cantidad = await contarProductosActivos();
+        setProductosActivos(cantidad);
+        setErrorProductos(false);
+      } catch (error) {
+        console.error("Error al cargar productos:", error);
+        setErrorProductos(true);
+      }
+    };
+
+    cargarProductos();
+
+  }, []);
+
+  // Consultar insumos activos
+  useEffect(() => {
+
+    const cargarInsumos = async () => {
+      try {
+        const cantidad = await contarInsumosActivos();
+        setInsumosActivos(cantidad);
+        setErrorInsumos(false);
+      } catch (error) {
+        console.error("Error al cargar insumos:", error);
+        setErrorInsumos(true);
+      }
+    };
+
+    cargarInsumos();
+
+  }, []);
+
+  // Consultar insumos con stock bajo
+  useEffect(() => {
+
+    const cargarAlertas = async () => {
+      try {
+        const datos = await obtenerInsumosStockBajo();
+
+        if (!Array.isArray(datos)) {
+          throw new Error("Respuesta de alertas no válida");
+        }
+
+        setAlertas(datos);
+        setErrorAlertas(false);
+
+      } catch (error) {
+        console.error("Error al cargar alertas:", error);
+        setErrorAlertas(true);
+
+      } finally {
+        setCargandoAlertas(false);
+      }
+    };
+
+    cargarAlertas();
+
+  }, []);
+
+  // Fecha actual
   const fecha = new Date().toLocaleDateString("es-CO", {
     weekday: "long",
     day: "numeric",
@@ -123,9 +206,29 @@ export default function DashboardAdmin() {
 
               </div>
 
-              <h3>{item.valor}</h3>
+              <h3>
+                {item.titulo === "Productos activos"
+                  ? productosActivos ?? "—"
+                  : item.titulo === "Insumos activos"
+                    ? insumosActivos ?? "—"
+                    : item.valor}
+              </h3>
 
-              <small>Datos del sistema</small>
+              <small>
+                {item.titulo === "Productos activos"
+                  ? errorProductos
+                    ? "Error al consultar"
+                    : productosActivos === null
+                      ? "Cargando..."
+                      : "Datos del sistema"
+                  : item.titulo === "Insumos activos"
+                    ? errorInsumos
+                      ? "Error al consultar"
+                      : insumosActivos === null
+                        ? "Cargando..."
+                        : "Datos del sistema"
+                    : "Pendiente de conexión"}
+              </small>
 
             </article>
 
@@ -159,7 +262,6 @@ export default function DashboardAdmin() {
               >
 
                 <i className={acceso.icono}></i>
-
                 <span>{acceso.nombre}</span>
 
               </button>
@@ -170,24 +272,120 @@ export default function DashboardAdmin() {
 
         </section>
 
+        {/* Alertas de inventario */}
+
         <section className="gp-panel gp-panel-alertas">
 
-          <h2>
-            <i className="fa-solid fa-triangle-exclamation"></i>
-            Alertas de inventario
-          </h2>
+          <div className="gp-alertas-encabezado">
+
+            <h2>
+              <i className="fa-solid fa-triangle-exclamation"></i>
+              Alertas de inventario
+            </h2>
+
+            {!cargandoAlertas && !errorAlertas && alertas.length > 0 && (
+              <span className="gp-alertas-contador">
+                {alertas.length} alertas
+              </span>
+            )}
+
+          </div>
 
           <p>Insumos que requieren atención.</p>
 
-          <div className="gp-alertas-vacio">
+          {cargandoAlertas ? (
 
-            <i className="fa-regular fa-bell"></i>
+            <div className="gp-alertas-vacio">
+              <i className="fa-solid fa-spinner fa-spin"></i>
+              <span>Cargando alertas...</span>
+            </div>
 
-            <span>
-              Pendiente de conexión al servidor.
-            </span>
+          ) : errorAlertas ? (
 
-          </div>
+            <div className="gp-alertas-vacio">
+              <i className="fa-solid fa-circle-exclamation"></i>
+              <span>No se pudieron consultar las alertas.</span>
+            </div>
+
+          ) : alertas.length === 0 ? (
+
+            <div className="gp-alertas-correcto">
+
+              <i className="fa-solid fa-shield-halved"></i>
+
+              <strong>¡Todo en orden!</strong>
+
+              <span>No hay insumos con stock bajo.</span>
+
+            </div>
+
+          ) : (
+
+            <div className="gp-alertas-lista">
+
+              {alertas.map((insumo) => (
+
+                <article
+                  key={insumo.idInsumo}
+                  className="gp-alerta-item"
+                >
+
+                  <div className="gp-alerta-informacion">
+
+                    <div className="gp-alerta-icono">
+                      <i className="fa-solid fa-boxes-stacked"></i>
+                    </div>
+
+                    <div className="gp-alerta-datos">
+
+                      <strong>{insumo.nombreInsumo}</strong>
+
+                      <small>
+                        Stock mínimo: {insumo.stockMinimo} {insumo.unidadMedida}
+                      </small>
+
+                    </div>
+
+                    <div className="gp-alerta-stock">
+
+                      <strong>
+                        {insumo.stock} {insumo.unidadMedida}
+                      </strong>
+
+                      <small>Stock bajo</small>
+
+                    </div>
+
+                  </div>
+
+                  <div className="gp-alerta-barra">
+
+                    <div
+                      className="gp-alerta-progreso"
+                      style={{
+                        width: `${
+                          insumo.stockMinimo > 0
+                            ? Math.max(
+                                0,
+                                Math.min(
+                                  100,
+                                  (insumo.stock / insumo.stockMinimo) * 100
+                                )
+                              )
+                            : 0
+                        }%`
+                      }}
+                    />
+
+                  </div>
+
+                </article>
+
+              ))}
+
+            </div>
+
+          )}
 
         </section>
 
