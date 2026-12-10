@@ -6,6 +6,7 @@ import Registro from "./paginas/auth/Registro";
 import SinPermiso from "./paginas/auth/SinPermiso";
 import DashboardAdmin from "./paginas/admin/DashboardAdmin";
 import DashboardCliente from "./paginas/cliente/DashboardCliente";
+import DashboardTrabajador from "./paginas/trabajador/DashboardTrabajador";
 import ProtectedRoute from "./routes/ProtectedRoute";
 
 function App() {
@@ -26,6 +27,11 @@ function App() {
       {/* Rutas del cliente */}
       <Route element={<ProtectedRoute roles={["ROLE_CLIENTE"]} />}>
         <Route path="/cliente" element={<DashboardCliente />} />
+      </Route>
+
+      {/* Rutas del trabajador */}
+      <Route element={<ProtectedRoute roles={["ROLE_TRABAJADOR"]} />}>
+        <Route path="/trabajador" element={<DashboardTrabajador />} />
       </Route>
 
       {/* Ruta no encontrada */}
