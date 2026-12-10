@@ -331,3 +331,175 @@
     transition: none;
   }
 }
+
+/* ========================================
+   ALERTAS DE INVENTARIO
+======================================== */
+
+.gp-alertas-encabezado {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.gp-alertas-contador {
+  background: #7b0016;
+  color: white;
+  padding: 6px 12px;
+  border-radius: 20px;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+/* Estado sin alertas */
+
+.gp-alertas-correcto {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  padding: 35px 20px;
+  margin-top: 20px;
+  background: #e8f3ef;
+  border: 1px dashed #2f8a7d;
+  border-radius: 14px;
+  color: #0c5048;
+  text-align: center;
+}
+
+.gp-alertas-correcto i {
+  font-size: 42px;
+  color: #2f8a7d;
+}
+
+.gp-alertas-correcto strong {
+  font-size: 20px;
+}
+
+.gp-alertas-correcto span {
+  font-size: 14px;
+}
+
+/* Lista de alertas */
+
+.gp-alertas-lista {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-top: 20px;
+  max-height: 340px;
+  overflow-y: auto;
+  padding-right: 5px;
+}
+
+/* Tarjeta de cada insumo */
+
+.gp-alerta-item {
+  background: #fbf0f2;
+  border: 1px solid #efd8dd;
+  border-left: 4px solid #7b0016;
+  border-radius: 12px;
+  padding: 15px;
+  transition: background 0.2s ease;
+}
+
+.gp-alerta-item:hover {
+  background: #f7e4e8;
+}
+
+.gp-alerta-informacion {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.gp-alerta-icono {
+  width: 42px;
+  height: 42px;
+  min-width: 42px;
+  background: #7b0016;
+  color: white;
+  border-radius: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 18px;
+}
+
+.gp-alerta-datos {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-width: 0;
+  gap: 5px;
+}
+
+.gp-alerta-datos strong {
+  color: #0c5048;
+  font-size: 15px;
+  overflow-wrap: anywhere;
+}
+
+.gp-alerta-datos small {
+  color: #98616c;
+  font-size: 12px;
+}
+
+.gp-alerta-stock {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 5px;
+  color: #7b0016;
+}
+
+.gp-alerta-stock strong {
+  font-size: 17px;
+}
+
+.gp-alerta-stock small {
+  font-size: 11px;
+  font-weight: 600;
+}
+
+/* Barra de nivel de stock */
+
+.gp-alerta-barra {
+  width: 100%;
+  height: 6px;
+  background: #ead9dc;
+  border-radius: 20px;
+  margin-top: 14px;
+  overflow: hidden;
+}
+
+.gp-alerta-progreso {
+  height: 100%;
+  background: #7b0016;
+  border-radius: 20px;
+  transition: width 0.3s ease;
+}
+
+/* Adaptación para celulares */
+
+@media (max-width: 480px) {
+
+  .gp-alerta-informacion {
+    flex-wrap: wrap;
+  }
+
+  .gp-alerta-stock {
+    width: 100%;
+    flex-direction: row;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  .gp-alerta-item {
+    padding: 12px;
+  }
+
+}
