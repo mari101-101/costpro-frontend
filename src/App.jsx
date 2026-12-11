@@ -11,57 +11,72 @@ import DashboardAdmin from "./paginas/admin/DashboardAdmin";
 import DashboardCliente from "./paginas/cliente/DashboardCliente";
 import DashboardTrabajador from "./paginas/trabajador/DashboardTrabajador";
 
-// Rutas protegidas
+// Protección de rutas
 import ProtectedRoute from "./routes/ProtectedRoute";
 
 // Layouts
 import LayoutAdmin from "./componentes/LayoutAdmin";
 import LayoutCliente from "./componentes/LayoutCliente";
+import LayoutTrabajador from "./componentes/LayoutTrabajador";
 
 function App() {
 
   return (
-
     <Routes>
 
-      {/* Rutas públicas */}
-
+      {/* RUTA PRINCIPAL */}
       <Route
         path="/"
         element={<Navigate to="/login" replace />}
       />
 
+      {/* RUTAS PÚBLICAS */}
       <Route path="/login" element={<Login />} />
 
       <Route path="/registro" element={<Registro />} />
 
-      <Route path="/sin-permiso" element={<SinPermiso />} />
-
-      {/* Rutas del administrador */}
-
       <Route
-        element={<ProtectedRoute roles={["ROLE_ADMIN"]} />}
+        path="/sin-permiso"
+        element={<SinPermiso />}
+      />
+
+      {/* RUTAS DEL ADMINISTRADOR */}
+      <Route
+        element={
+          <ProtectedRoute roles={["ROLE_ADMIN"]} />
+        }
       >
 
-        <Route path="/admin" element={<LayoutAdmin />}>
+        <Route
+          path="/admin"
+          element={<LayoutAdmin />}
+        >
 
-          <Route index element={<DashboardAdmin />} />
+          <Route
+            index
+            element={<DashboardAdmin />}
+          />
 
         </Route>
 
       </Route>
 
-      {/* Rutas del cliente */}
-
+      {/* RUTAS DEL CLIENTE */}
       <Route
-        element={<ProtectedRoute roles={["ROLE_CLIENTE"]} />}
+        element={
+          <ProtectedRoute roles={["ROLE_CLIENTE"]} />
+        }
       >
 
-        <Route path="/cliente" element={<LayoutCliente />}>
+        <Route
+          path="/cliente"
+          element={<LayoutCliente />}
+        >
 
-          <Route index element={<DashboardCliente />} />
-
-          {/* Módulos pendientes de implementar */}
+          <Route
+            index
+            element={<DashboardCliente />}
+          />
 
           <Route
             path="productos"
@@ -87,28 +102,59 @@ function App() {
 
       </Route>
 
-      {/* Rutas del trabajador */}
-
+      {/* RUTAS DEL TRABAJADOR */}
       <Route
-        element={<ProtectedRoute roles={["ROLE_TRABAJADOR"]} />}
+        element={
+          <ProtectedRoute roles={["ROLE_TRABAJADOR"]} />
+        }
       >
 
         <Route
           path="/trabajador"
-          element={<DashboardTrabajador />}
-        />
+          element={<LayoutTrabajador />}
+        >
+
+          <Route
+            index
+            element={<DashboardTrabajador />}
+          />
+
+          <Route
+            path="jornada"
+            element={<Navigate to="/trabajador" replace />}
+          />
+
+          <Route
+            path="horas"
+            element={<Navigate to="/trabajador" replace />}
+          />
+
+          <Route
+            path="pedidos"
+            element={<Navigate to="/trabajador" replace />}
+          />
+
+          <Route
+            path="produccion"
+            element={<Navigate to="/trabajador" replace />}
+          />
+
+          <Route
+            path="perfil"
+            element={<Navigate to="/trabajador" replace />}
+          />
+
+        </Route>
 
       </Route>
 
-      {/* Ruta no encontrada */}
-
+      {/* RUTAS NO ENCONTRADAS */}
       <Route
         path="*"
         element={<Navigate to="/login" replace />}
       />
 
     </Routes>
-
   );
 }
 
