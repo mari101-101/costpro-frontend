@@ -6,6 +6,7 @@ import {
   contarInsumosActivos,
   obtenerInsumosStockBajo
 } from "../../services/insumoService";
+import { calcularVentasDelMes } from "../../services/ventaService";
 import "../../styles/dashboardAdmin.css";
 
 const indicadores = [
@@ -58,6 +59,16 @@ const accesos = [
   }
 ];
 
+// Formatear valores en pesos colombianos
+const formatearMoneda = (valor) => {
+  return new Intl.NumberFormat("es-CO", {
+    style: "currency",
+    currency: "COP",
+    minimumFractionDigits: 0,
+    maximumFractionDigits: 2
+  }).format(valor);
+};
+
 export default function DashboardAdmin() {
 
   const { user } = useAuth();
@@ -69,6 +80,10 @@ export default function DashboardAdmin() {
   // Estados de insumos
   const [insumosActivos, setInsumosActivos] = useState(null);
   const [errorInsumos, setErrorInsumos] = useState(false);
+
+  // Estados de ventas
+  const [ventasMes, setVentasMes] = useState(null);
+  const [errorVentas, setErrorVentas] = useState(false);
 
   // Estados de alertas
   const [alertas, setAlertas] = useState([]);
@@ -111,6 +126,30 @@ export default function DashboardAdmin() {
 
   }, []);
 
+  // Consultar ventas del mes
+  useEffect(() => {
+
+    const cargarVentas = async () => {
+      try {
+        const total = await calcularVentasDelMes();
+
+        if (!Number.isFinite(total)) {
+          throw new Error("Total de ventas no válido");
+        }
+
+        setVentasMes(total);
+        setErrorVentas(false);
+
+      } catch (error) {
+        console.error("Error al cargar ventas:", error);
+        setErrorVentas(true);
+      }
+    };
+
+    cargarVentas();
+
+  }, []);
+
   // Consultar insumos con stock bajo
   useEffect(() => {
 
@@ -145,6 +184,64 @@ export default function DashboardAdmin() {
     month: "long",
     year: "numeric"
   });
+
+  // Mes actual
+  const mesActual = new Date().toLocaleDateString("es-CO", {
+    month: "long",
+    year: "numeric"
+  });
+
+  // Obtener el valor de cada indicador
+  const obtenerValorIndicador = (item) => {
+
+    switch (item.titulo) {
+
+      case "Productos activos":
+        return productosActivos ?? "—";
+
+      case "Insumos activos":
+        return insumosActivos ?? "—";
+
+      case "Ventas del mes":
+        return ventasMes === null
+          ? "—"
+          : formatearMoneda(ventasMes);
+
+      default:
+        return item.valor;
+    }
+  };
+
+  // Obtener el estado de cada indicador
+  const obtenerEstadoIndicador = (item) => {
+
+    switch (item.titulo) {
+
+      case "Productos activos":
+        return errorProductos
+          ? "Error al consultar"
+          : productosActivos === null
+            ? "Cargando..."
+            : "Datos del sistema";
+
+      case "Insumos activos":
+        return errorInsumos
+          ? "Error al consultar"
+          : insumosActivos === null
+            ? "Cargando..."
+            : "Datos del sistema";
+
+      case "Ventas del mes":
+        return errorVentas
+          ? "Error al consultar"
+          : ventasMes === null
+            ? "Cargando..."
+            : mesActual;
+
+      default:
+        return "Pendiente de conexión";
+    }
+  };
 
   return (
     <div className="gp-dashboard">
@@ -206,29 +303,9 @@ export default function DashboardAdmin() {
 
               </div>
 
-              <h3>
-                {item.titulo === "Productos activos"
-                  ? productosActivos ?? "—"
-                  : item.titulo === "Insumos activos"
-                    ? insumosActivos ?? "—"
-                    : item.valor}
-              </h3>
+              <h3>{obtenerValorIndicador(item)}</h3>
 
-              <small>
-                {item.titulo === "Productos activos"
-                  ? errorProductos
-                    ? "Error al consultar"
-                    : productosActivos === null
-                      ? "Cargando..."
-                      : "Datos del sistema"
-                  : item.titulo === "Insumos activos"
-                    ? errorInsumos
-                      ? "Error al consultar"
-                      : insumosActivos === null
-                        ? "Cargando..."
-                        : "Datos del sistema"
-                    : "Pendiente de conexión"}
-              </small>
+              <small>{obtenerEstadoIndicador(item)}</small>
 
             </article>
 
